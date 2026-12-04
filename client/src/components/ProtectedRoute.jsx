@@ -13,6 +13,10 @@ const ProtectedRoute = ({ children }) => {
         return <Navigate to="/verification" replace />
     }
 
+    if (currentUser){
+        return <Navigate to='/dashboard' />
+    }
+
     return children
 }
 

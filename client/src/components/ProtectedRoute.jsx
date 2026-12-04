@@ -1,20 +1,46 @@
 import { useContext } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { UserContext } from '../App'
 
+const PROTECTED_PATHS = ['/dashboard', '/transactions', '/accounts', '/credit-cards', '/settings']
+
 const ProtectedRoute = ({ children }) => {
+    const location = useLocation()
     const { currentUser } = useContext(UserContext)
 
-    if (!currentUser) {
-        return <Navigate to="/" replace />
+    const needsVerification = Boolean(
+        currentUser && currentUser.two_factor_authentication && !currentUser.is_email_verified
+    )
+
+    if (location.pathname === '/') {
+        if (needsVerification) {
+            return <Navigate to="/verification" replace />
+        }
+        if (currentUser) {
+            return <Navigate to="/dashboard" replace />
+        }
     }
 
-    if (currentUser.two_factor_authentication && !currentUser.is_email_verified){
-        return <Navigate to="/verification" replace />
+    if (location.pathname === '/verification') {
+        if (!currentUser) {
+            return <Navigate to="/" replace />
+        }
+        if (!needsVerification) {
+            return <Navigate to="/dashboard" replace />
+        }
     }
 
-    if (currentUser){
-        return <Navigate to='/dashboard' />
+    const isProtected =
+        PROTECTED_PATHS.includes(location.pathname) ||
+        location.pathname.startsWith('/credit-cards')
+
+    if (isProtected) {
+        if (!currentUser) {
+            return <Navigate to="/" replace />
+        }
+        if (needsVerification) {
+            return <Navigate to="/verification" replace />
+        }
     }
 
     return children

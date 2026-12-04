@@ -1,15 +1,17 @@
-from rest_framework import viewsets
-from rest_framework import viewsets
-from .serializers import CardSerializer
+from rest_framework import permissions, viewsets
 from .models import Card
+from .serializers import CardSerializer
 
 
-# Create your views here.
 class CardViewSet(viewsets.ModelViewSet):
     serializer_class = CardSerializer
-    
+    permission_classes = [permissions.IsAuthenticated]
+
     def get_queryset(self):
-        return Card.objects.filter(card_holder=self.request.user)
-    
+        user = self.request.user
+        if not user or user.is_anonymous:
+            return Card.objects.none()
+        return Card.objects.filter(card_holder=user)
+
     def perform_create(self, serializer):
         serializer.save(card_holder=self.request.user)

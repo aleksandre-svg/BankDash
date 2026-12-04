@@ -8,9 +8,12 @@ const ProtectedRoute = ({ children }) => {
     const location = useLocation()
     const { currentUser } = useContext(UserContext)
 
+
     const needsVerification = Boolean(
         currentUser && currentUser.two_factor_authentication && !currentUser.is_email_verified
     )
+
+    console.log(needsVerification)
 
     if (location.pathname === '/') {
         if (needsVerification) {

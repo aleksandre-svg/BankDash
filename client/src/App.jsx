@@ -104,7 +104,7 @@ const App = () => {
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<ProtectedRoute><Authentication /></ProtectedRoute>} />
-              <Route path="/verification" element={<Verification />} />
+              <Route path="/verification" element={<ProtectedRoute><Verification /></ProtectedRoute>} />
               <Route path="/dashboard" element={<ProtectedRoute><DashboardMain /></ProtectedRoute>} />
               <Route path="/transactions" element={<ProtectedRoute><TransactionsMain /></ProtectedRoute>} />
               <Route path="/accounts" element={<ProtectedRoute><AccountsMain /></ProtectedRoute>} />
